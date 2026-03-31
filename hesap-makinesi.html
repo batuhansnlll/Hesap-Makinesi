@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hesap Makinesi</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a1a2e;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .hesap-makinesi {
+      background: #16213e;
+      border-radius: 20px;
+      padding: 24px;
+      width: 320px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .ekran {
+      background: #0f3460;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      text-align: right;
+    }
+
+    .ekran .islem {
+      color: #a0aec0;
+      font-size: 14px;
+      min-height: 20px;
+      margin-bottom: 8px;
+    }
+
+    .ekran .sonuc {
+      color: #ffffff;
+      font-size: 36px;
+      font-weight: 300;
+      word-break: break-all;
+    }
+
+    .butonlar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      padding: 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.93);
+    }
+
+    .btn-sayi {
+      background: #1a1a2e;
+      color: #ffffff;
+    }
+
+    .btn-sayi:hover {
+      background: #2d2d4e;
+    }
+
+    .btn-islem {
+      background: #533483;
+      color: #ffffff;
+    }
+
+    .btn-islem:hover {
+      background: #6b45a8;
+    }
+
+    .btn-esit {
+      background: #e94560;
+      color: #ffffff;
+    }
+
+    .btn-esit:hover {
+      background: #ff6b8a;
+    }
+
+    .btn-temizle {
+      background: #0f3460;
+      color: #e94560;
+      font-size: 15px;
+    }
+
+    .btn-temizle:hover {
+      background: #1a4a7a;
+    }
+
+    .genis {
+      grid-column: span 2;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hesap-makinesi">
+    <div class="ekran">
+      <div class="islem" id="islem"></div>
+      <div class="sonuc" id="sonuc">0</div>
+    </div>
+
+    <div class="butonlar">
+      <button class="btn-temizle" onclick="temizle()">AC</button>
+      <button class="btn-temizle" onclick="silSon()">⌫</button>
+      <button class="btn-temizle" onclick="yuzde()">%</button>
+      <button class="btn-islem" onclick="islemSec('/')">÷</button>
+
+      <button class="btn-sayi" onclick="rakamEkle('7')">7</button>
+      <button class="btn-sayi" onclick="rakamEkle('8')">8</button>
+      <button class="btn-sayi" onclick="rakamEkle('9')">9</button>
+      <button class="btn-islem" onclick="islemSec('*')">×</button>
+
+      <button class="btn-sayi" onclick="rakamEkle('4')">4</button>
+      <button class="btn-sayi" onclick="rakamEkle('5')">5</button>
+      <button class="btn-sayi" onclick="rakamEkle('6')">6</button>
+      <button class="btn-islem" onclick="islemSec('-')">−</button>
+
+      <button class="btn-sayi" onclick="rakamEkle('1')">1</button>
+      <button class="btn-sayi" onclick="rakamEkle('2')">2</button>
+      <button class="btn-sayi" onclick="rakamEkle('3')">3</button>
+      <button class="btn-islem" onclick="islemSec('+')">+</button>
+
+      <button class="btn-sayi genis" onclick="rakamEkle('0')">0</button>
+      <button class="btn-sayi" onclick="nokta()">.</button>
+      <button class="btn-esit" onclick="hesapla()">=</button>
+    </div>
+  </div>
+
+  <script>
+    let mevcutDeger = '0';
+    let oncekiDeger = '';
+    let islemOperator = '';
+    let yeniGiris = false;
+
+    function ekraniGuncelle() {
+      document.getElementById('sonuc').textContent = mevcutDeger;
+    }
+
+    function islemGuncelle() {
+      if (oncekiDeger && islemOperator) {
+        const operatorGoster = islemOperator === '*' ? '×' : islemOperator === '/' ? '÷' : islemOperator;
+        document.getElementById('islem').textContent = oncekiDeger + ' ' + operatorGoster;
+      } else {
+        document.getElementById('islem').textContent = '';
+      }
+    }
+
+    function rakamEkle(rakam) {
+      if (yeniGiris) {
+        mevcutDeger = rakam;
+        yeniGiris = false;
+      } else {
+        mevcutDeger = mevcutDeger === '0' ? rakam : mevcutDeger + rakam;
+      }
+      ekraniGuncelle();
+    }
+
+    function nokta() {
+      if (yeniGiris) {
+        mevcutDeger = '0.';
+        yeniGiris = false;
+      } else if (!mevcutDeger.includes('.')) {
+        mevcutDeger += '.';
+      }
+      ekraniGuncelle();
+    }
+
+    function islemSec(operator) {
+      if (oncekiDeger && islemOperator && !yeniGiris) {
+        hesapla();
+      }
+      oncekiDeger = mevcutDeger;
+      islemOperator = operator;
+      yeniGiris = true;
+      islemGuncelle();
+    }
+
+    function hesapla() {
+      if (!oncekiDeger || !islemOperator) return;
+
+      const a = parseFloat(oncekiDeger);
+      const b = parseFloat(mevcutDeger);
+      let sonuc;
+
+      switch (islemOperator) {
+        case '+': sonuc = a + b; break;
+        case '-': sonuc = a - b; break;
+        case '*': sonuc = a * b; break;
+        case '/': sonuc = b !== 0 ? a / b : 'Hata'; break;
+      }
+
+      document.getElementById('islem').textContent = oncekiDeger + ' ' + (islemOperator === '*' ? '×' : islemOperator === '/' ? '÷' : islemOperator) + ' ' + mevcutDeger + ' =';
+      mevcutDeger = sonuc.toString();
+      oncekiDeger = '';
+      islemOperator = '';
+      yeniGiris = true;
+      ekraniGuncelle();
+    }
+
+    function temizle() {
+      mevcutDeger = '0';
+      oncekiDeger = '';
+      islemOperator = '';
+      yeniGiris = false;
+      document.getElementById('islem').textContent = '';
+      ekraniGuncelle();
+    }
+
+    function silSon() {
+      if (yeniGiris) return;
+      mevcutDeger = mevcutDeger.length > 1 ? mevcutDeger.slice(0, -1) : '0';
+      ekraniGuncelle();
+    }
+
+    function yuzde() {
+      mevcutDeger = (parseFloat(mevcutDeger) / 100).toString();
+      ekraniGuncelle();
+    }
+  </script>
+
+</body>
+</html>
